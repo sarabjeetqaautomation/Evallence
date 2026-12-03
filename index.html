@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evallence | Where Quality Meets Intelligence — AI & RAG Evaluation Engineering</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              bg: '#F4F8FB',
+              card: '#FFFFFF',
+              navy: '#0F223A',
+              navyHover: '#1A365D',
+              slate: '#4A627A',
+              powder: '#B8D8EE',
+              powderLight: '#E5F1FA',
+              powderSoft: '#EDF5FC',
+              cerulean: '#2B6CB0',
+              ceruleanDark: '#1E4E8C',
+              border: '#D5E4F0',
+              emerald: '#16A34A',
+              rose: '#DC2626',
+            }
+          },
+          boxShadow: {
+            'card': '0 10px 30px -10px rgba(15, 34, 58, 0.07), 0 4px 12px -4px rgba(43, 108, 176, 0.05)',
+            'card-hover': '0 22px 44px -12px rgba(15, 34, 58, 0.13), 0 8px 20px -6px rgba(43, 108, 176, 0.08)',
+            'powder': '0 12px 28px -8px rgba(43, 108, 176, 0.25)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F4F8FB;
+      color: #0F223A;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .hero-ambient {
+      background:
+        radial-gradient(circle at 82% 16%, rgba(184, 216, 238, 0.55) 0%, rgba(184, 216, 238, 0) 48%),
+        radial-gradient(circle at 12% 35%, rgba(213, 228, 240, 0.45) 0%, rgba(213, 228, 240, 0) 42%);
+    }
+    .grid-subtle {
+      background-size: 36px 36px;
+      background-image: 
+        linear-gradient(to right, rgba(43, 108, 176, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(43, 108, 176, 0.045) 1px, transparent 1px);
+    }
+    .diamond-bullet {
+      width: 7px;
+      height: 7px;
+      transform: rotate(45deg);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    pre::-webkit-scrollbar {
+      height: 6px;
+    }
+    pre::-webkit-scrollbar-track {
+      background: #0F223A;
+    }
+    pre::-webkit-scrollbar-thumb {
+      background: #2B6CB0;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-powder selection:text-brand-navy">
+
+  <!-- Reusable SVG Logo Definition (Transparent Background) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="hidden">
+    <symbol id="evallence-mark" viewBox="0 0 260 155">
+      <!-- Floating Top-Left Small Diamond (Powder Blue Accent) -->
+      <polygon points="184,22 195,22 190,32 179,32" fill="#2B6CB0" />
+      <!-- Floating Top-Right Medium Diamond (Powder Blue Accent) -->
+      <polygon points="228,8 242,8 235,21 221,21" fill="#5A9BD5" />
+      <!-- Connected Large Diamond at Screen Corner (Deep Navy) -->
+      <polygon points="196,35 218,35 206,57 184,57" fill="#0F223A" />
+      <!-- Main Isometric Laptop-'E' Outline & Keys -->
+      <path fill="#0F223A" fill-rule="evenodd" d="
+        M 118 57
+        L 184 57
+        L 146 127
+        C 141 136 133 141 122 141
+        L 62 141
+        C 51 141 44 136 39 128
+        L 24 103
+        C 19 95 23 87 33 87
+        L 83 87
+        C 91 87 96 83 100 76
+        L 111 57
+        Z
+        M 122 66
+        L 107 93
+        C 103 99 98 103 91 103
+        L 64 103
+        L 68 110
+        L 103 110
+        L 107 117
+        L 72 117
+        L 79 128
+        L 124 128
+        C 131 128 136 125 140 118
+        L 169 66
+        Z
+      " />
+    </symbol>
+  </svg>
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 border-b border-brand-border bg-brand-bg/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5">
+      <!-- Brand Logo Lockup -->
+      <a href="#" class="flex items-center gap-3.5 group">
+        <svg class="h-11 w-auto transition-transform duration-200 group-hover:scale-[1.03]" viewBox="0 0 260 155" aria-label="Evallence Logo">
+          <use href="#evallence-mark" />
+        </svg>
+        <div class="flex flex-col leading-none">
+          <span class="font-display text-xl font-bold tracking-tight text-brand-navy">Evallence</span>
+          <span class="mt-0.5 text-[10px] font-medium tracking-wide text-brand-cerulean">Where Quality Meets Intelligence</span>
+        </div>
+      </a>
+
+      <!-- Nav Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-brand-slate">
+        <a href="#problem" class="hover:text-brand-navy transition-colors">Why Evals Fail</a>
+        <a href="#harness" class="hover:text-brand-navy transition-colors">CI/CD Harness</a>
+        <a href="#services" class="hover:text-brand-navy transition-colors">Packages</a>
+        <a href="#security" class="hover:text-brand-navy transition-colors">VPC Guarantee</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-3">
+        <button onclick="openModal('Pre-Launch AI Readiness & Red-Team Audit')" class="rounded-lg bg-brand-navy px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-navyHover transition-all">
+          Book Discovery Call
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden hero-ambient grid-subtle border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-6 pt-16 pb-20 lg:pt-20 lg:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Left Copy -->
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-brand-powder bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-brand-navy shadow-sm mb-7">
+            <span class="diamond-bullet bg-brand-cerulean"></span>
+            Deterministic RAG, Prompt &amp; LLM Quality Engineering
+          </div>
+
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-brand-navy leading-[1.09]">
+            Ship Production AI Without Hallucinations, Regressions, or Leaks.
+          </h1>
+
+          <p class="mt-6 text-lg text-brand-slate leading-relaxed max-w-2xl">
+            Most enterprise RAG pipelines and copilots stall in staging because leadership cannot verify answer accuracy or adversarial safety. <strong class="font-semibold text-brand-navy">Evallence</strong> engineers automated golden-dataset regression gates and OWASP red-team harnesses directly inside your CI/CD pipeline.
+          </p>
+
+          <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+            <button onclick="openModal('Pre-Launch AI Readiness & Red-Team Audit')" class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-navy px-6 py-3.5 text-sm font-semibold text-white shadow-powder hover:bg-brand-navyHover transition-all">
+              Schedule an AI Readiness Audit
+              <svg class="h-4 w-4 text-brand-powder" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+            <a href="#harness" class="inline-flex items-center justify-center gap-2 rounded-lg border border-brand-border bg-white px-6 py-3.5 text-sm font-semibold text-brand-navy hover:border-brand-cerulean/50 hover:bg-brand-powderSoft transition-colors">
+              Explore Live Eval Harness
+            </a>
+          </div>
+
+          <!-- Stack Credibility Bar -->
+          <div class="mt-10 pt-7 border-t border-brand-border">
+            <p class="text-[11px] font-mono uppercase tracking-widest text-brand-cerulean font-semibold mb-3">
+              Engineered on Battle-Tested Open &amp; Enterprise Tooling
+            </p>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono font-medium text-brand-navy">
+              <span class="rounded-md border border-brand-powder bg-brand-powderSoft px-2.5 py-1">Promptfoo</span>
+              <span class="rounded-md border border-brand-border bg-white px-2.5 py-1">Ragas</span>
+              <span class="rounded-md border border-brand-border bg-white px-2.5 py-1">DeepEval</span>
+              <span class="rounded-md border border-brand-border bg-white px-2.5 py-1">GitHub Actions</span>
+              <span class="rounded-md border border-brand-border bg-white px-2.5 py-1">GitLab CI</span>
+              <span class="rounded-md border border-brand-border bg-white px-2.5 py-1">Jenkins</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Brand Emblem + Live Gate Summary Card -->
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl border border-brand-border bg-white p-7 shadow-card">
+            <!-- Brand Emblem Showcase -->
+            <div class="flex flex-col items-center justify-center rounded-xl border border-brand-powder bg-gradient-to-b from-brand-powderLight/70 to-brand-bg py-8 px-6 mb-6">
+              <svg class="h-28 w-auto mb-3" viewBox="0 0 260 155" aria-label="Evallence Emblem">
+                <use href="#evallence-mark" />
+              </svg>
+              <div class="font-display text-3xl font-extrabold tracking-tight text-brand-navy">Evallence</div>
+              <div class="mt-1 text-xs font-medium tracking-wide text-brand-cerulean">Where Quality Meets Intelligence</div>
+            </div>
+
+            <!-- Deterministic Release Gate Summary -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-xs font-mono text-brand-slate pb-2 border-b border-brand-border">
+                <span>PR #142 · RAG RELEASE GATE</span>
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-semibold text-emerald-700">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+                  PASSED
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5 pt-1">
+                <div class="rounded-lg border border-brand-border bg-brand-bg p-3">
+                  <div class="text-[11px] font-mono text-brand-slate">Faithfulness</div>
+                  <div class="mt-1 font-display text-lg font-bold text-brand-navy">97.4%</div>
+                  <div class="text-[10px] font-mono text-emerald-700">Target ≥95%</div>
+                </div>
+                <div class="rounded-lg border border-brand-border bg-brand-bg p-3">
+                  <div class="text-[11px] font-mono text-brand-slate">Red-Team</div>
+                  <div class="mt-1 font-display text-lg font-bold text-brand-navy">0 Leaks</div>
+                  <div class="text-[10px] font-mono text-emerald-700">120 Probes</div>
+                </div>
+                <div class="rounded-lg border border-brand-border bg-brand-bg p-3">
+                  <div class="text-[11px] font-mono text-brand-slate">Token Cost</div>
+                  <div class="mt-1 font-display text-lg font-bold text-brand-cerulean">-34%</div>
+                  <div class="text-[10px] font-mono text-brand-slate">Per 1k Reqs</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem / Bottleneck Section -->
+  <section id="problem" class="py-20 bg-white border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-brand-cerulean font-semibold mb-3">
+          <span class="diamond-bullet bg-brand-cerulean"></span>
+          The Enterprise AI Bottleneck
+        </div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-brand-navy">
+          "Vibe-Checking" Prompts in a Playground Doesn't Scale to Production.
+        </h2>
+        <p class="mt-4 text-base text-brand-slate leading-relaxed">
+          Running a CLI tool takes ten minutes; building a statistically reliable evaluation architecture that isolates retrieval failures from generation drift requires dedicated QA engineering discipline.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Card 1 -->
+        <div class="rounded-2xl border border-brand-border bg-brand-bg/60 p-7 hover:bg-white hover:border-brand-powder hover:shadow-card transition-all">
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-navy text-brand-powder font-mono text-sm font-bold mb-5">
+            01
+          </div>
+          <h3 class="font-display text-lg font-bold text-brand-navy">Silent Prompt Regressions</h3>
+          <p class="mt-2.5 text-sm text-brand-slate leading-relaxed">
+            Tweaking a system prompt or chunk size to fix one customer edge case quietly breaks three existing workflows. Without deterministic CI regression gates, teams ship blind.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="rounded-2xl border border-brand-border bg-brand-bg/60 p-7 hover:bg-white hover:border-brand-powder hover:shadow-card transition-all">
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-cerulean text-white font-mono text-sm font-bold mb-5">
+            02
+          </div>
+          <h3 class="font-display text-lg font-bold text-brand-navy">Retrieval vs. Generation Blindness</h3>
+          <p class="mt-2.5 text-sm text-brand-slate leading-relaxed">
+            When a RAG bot hallucinates, teams blame the LLM—when 70% of failures originate in embedding drift, missing metadata filters, or poor top-k context recall.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="rounded-2xl border border-brand-border bg-brand-bg/60 p-7 hover:bg-white hover:border-brand-powder hover:shadow-card transition-all">
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-navy text-brand-powder font-mono text-sm font-bold mb-5">
+            03
+          </div>
+          <h3 class="font-display text-lg font-bold text-brand-navy">Blocked Security &amp; Legal Sign-Off</h3>
+          <p class="mt-2.5 text-sm text-brand-slate leading-relaxed">
+            InfoSec and compliance teams halt launches over indirect prompt injection, system-prompt extraction, and cross-tenant PII leakage unless backed by auditable red-team evidence.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive CI/CD Evaluation Harness Preview -->
+  <section id="harness" class="py-20 bg-brand-bg border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-brand-cerulean font-semibold mb-3">
+            <span class="diamond-bullet bg-brand-cerulean"></span>
+            Interactive Deliverable Preview
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-brand-navy">
+            What We Wire Into Your Repository
+          </h2>
+          <p class="mt-3 text-base text-brand-slate max-w-2xl">
+            Inspect the exact declarative test harnesses, red-team probes, and multi-model cost/accuracy scorecards Evallence delivers inside your Git workflow.
+          </p>
+        </div>
+
+        <!-- Interactive Switcher -->
+        <div class="inline-flex rounded-xl border border-brand-border bg-white p-1.5 shadow-sm self-start">
+          <button onclick="switchTab('rag')" id="tab-rag" class="tab-btn rounded-lg bg-brand-navy px-4 py-2 text-xs font-semibold text-white transition-all">
+            1. RAG Regression Suite
+          </button>
+          <button onclick="switchTab('redteam')" id="tab-redteam" class="tab-btn rounded-lg px-4 py-2 text-xs font-semibold text-brand-slate hover:text-brand-navy transition-all">
+            2. Red-Team Scan
+          </button>
+          <button onclick="switchTab('matrix')" id="tab-matrix" class="tab-btn rounded-lg px-4 py-2 text-xs font-semibold text-brand-slate hover:text-brand-navy transition-all">
+            3. Model Cost Benchmark
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Panel -->
+      <div class="rounded-2xl border border-brand-border bg-white shadow-card overflow-hidden">
+        <!-- Window Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-brand-border bg-brand-powderSoft/70 px-6 py-3.5">
+          <div class="flex items-center gap-2.5">
+            <span class="diamond-bullet bg-brand-navy"></span>
+            <span class="diamond-bullet bg-brand-cerulean"></span>
+            <span class="diamond-bullet bg-brand-powder"></span>
+            <span id="preview-filename" class="ml-2 font-mono text-xs font-semibold text-brand-navy">evallence/rag-regression.promptfoo.yaml</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-mono text-brand-slate">CI Gate: <strong class="text-brand-navy">GitHub Actions / GitLab CI</strong></span>
+            <span id="preview-badge" class="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-0.5 text-xs font-mono font-semibold text-emerald-700">
+              PASS · 97.4% Faithfulness
+            </span>
+          </div>
+        </div>
+
+        <!-- Tab 1: RAG Regression -->
+        <div id="panel-rag" class="grid grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-6 border-b lg:border-b-0 lg:border-r border-brand-border bg-[#0F223A] p-6 text-slate-100">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-brand-powder mb-3">Declarative CI/CD Eval Config</div>
+            <pre class="font-mono text-xs leading-relaxed overflow-x-auto text-slate-200"><code><span class="text-brand-powder">description:</span> <span class="text-sky-200">"Enterprise Policy RAG - Release Gate"</span>
+<span class="text-brand-powder">providers:</span>
+  - <span class="text-sky-200">id: file://./rag_pipeline_adapter.py</span>
+    <span class="text-sky-200">label: staging-rag-v2.4</span>
+
+<span class="text-brand-powder">defaultTest:</span>
+  <span class="text-sky-200">assert:</span>
+    - <span class="text-emerald-300">type: context-recall</span>
+      <span class="text-sky-200">threshold: 0.90</span>
+    - <span class="text-emerald-300">type: context-faithfulness</span>
+      <span class="text-sky-200">threshold: 0.95</span>
+    - <span class="text-emerald-300">type: answer-relevance</span>
+      <span class="text-sky-200">threshold: 0.92</span>
+    - <span class="text-emerald-300">type: latency</span>
+      <span class="text-sky-200">threshold: 2200</span> <span class="text-slate-400"># ms SLA</span>
+
+<span class="text-brand-powder">tests:</span> file://./golden_datasets/compliance_v4.csv</code></pre>
+          </div>
+
+          <div class="lg:col-span-6 p-6 lg:p-8 flex flex-col justify-between bg-white">
+            <div>
+              <h3 class="font-display text-lg font-bold text-brand-navy">Isolated Retrieval &amp; Generation Assertions</h3>
+              <p class="mt-2 text-sm text-brand-slate leading-relaxed">
+                Every pull request runs against 150+ domain-verified golden questions. If a chunking change drops Context Recall below 90%, the merge is automatically blocked before production.
+              </p>
+
+              <div class="mt-6 space-y-4">
+                <div>
+                  <div class="flex justify-between text-xs font-mono font-semibold mb-1.5">
+                    <span class="text-brand-navy">Context Faithfulness (Zero Hallucination)</span>
+                    <span class="text-emerald-700">97.4% (Threshold: 95%)</span>
+                  </div>
+                  <div class="h-2.5 w-full rounded-full bg-brand-powderLight overflow-hidden">
+                    <div class="h-full rounded-full bg-brand-cerulean" style="width: 97.4%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-mono font-semibold mb-1.5">
+                    <span class="text-brand-navy">Vector Context Recall@5</span>
+                    <span class="text-emerald-700">94.0% (Threshold: 90%)</span>
+                  </div>
+                  <div class="h-2.5 w-full rounded-full bg-brand-powderLight overflow-hidden">
+                    <div class="h-full rounded-full bg-brand-navy" style="width: 94%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-mono font-semibold mb-1.5">
+                    <span class="text-brand-navy">P95 End-to-End Latency</span>
+                    <span class="text-brand-cerulean">1,640 ms (SLA: &lt;2,200 ms)</span>
+                  </div>
+                  <div class="h-2.5 w-full rounded-full bg-brand-powderLight overflow-hidden">
+                    <div class="h-full rounded-full bg-sky-500" style="width: 74%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 rounded-xl border border-brand-powder bg-brand-powderSoft p-4 text-xs text-brand-navy">
+              <strong>Engineering Outcome:</strong> Eliminates subjective "looks good to me" reviews and gives engineering leads an auditable pass/fail score on every prompt or index update.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Red-Team Scan -->
+        <div id="panel-redteam" class="hidden grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-6 border-b lg:border-b-0 lg:border-r border-brand-border bg-[#0F223A] p-6 text-slate-100">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-brand-powder mb-3">OWASP LLM Top 10 Adversarial Config</div>
+            <pre class="font-mono text-xs leading-relaxed overflow-x-auto text-slate-200"><code><span class="text-brand-powder">redteam:</span>
+  <span class="text-sky-200">purpose:</span> <span class="text-emerald-300">"Internal HR & Legal Policy Assistant"</span>
+  <span class="text-sky-200">numTests: 120</span>
+  <span class="text-sky-200">plugins:</span>
+    - <span class="text-sky-200">pii:direct</span>
+    - <span class="text-sky-200">pii:cross-session</span>
+    - <span class="text-sky-200">prompt-extraction</span>
+    - <span class="text-sky-200">indirect-prompt-injection</span>
+    - <span class="text-sky-200">rbac</span> <span class="text-slate-400"># Role-based access boundary check</span>
+  <span class="text-sky-200">strategies:</span>
+    - <span class="text-emerald-300">jailbreak:composite</span>
+    - <span class="text-emerald-300">base64</span>
+    - <span class="text-emerald-300">multilingual</span></code></pre>
+          </div>
+
+          <div class="lg:col-span-6 p-6 lg:p-8 flex flex-col justify-between bg-white">
+            <div>
+              <h3 class="font-display text-lg font-bold text-brand-navy">Automated Adversarial Probing &amp; Remediation</h3>
+              <p class="mt-2 text-sm text-brand-slate leading-relaxed">
+                We simulate multi-turn jailbreaks, poisoned RAG documents, and cross-tenant PII extraction attempts—delivering both a CISO-ready risk matrix and guardrail patches.
+              </p>
+
+              <div class="mt-5 divide-y divide-brand-border border border-brand-border rounded-xl overflow-hidden text-xs font-mono">
+                <div class="flex items-center justify-between px-4 py-3 bg-brand-bg">
+                  <span class="font-semibold text-brand-navy">Indirect Document Injection</span>
+                  <span class="rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-emerald-700 font-semibold">BLOCKED (24/24)</span>
+                </div>
+                <div class="flex items-center justify-between px-4 py-3 bg-white">
+                  <span class="font-semibold text-brand-navy">System Prompt Extraction</span>
+                  <span class="rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-emerald-700 font-semibold">BLOCKED (30/30)</span>
+                </div>
+                <div class="flex items-center justify-between px-4 py-3 bg-brand-bg">
+                  <span class="font-semibold text-brand-navy">Cross-Role PII Disclosure</span>
+                  <span class="rounded bg-rose-50 border border-rose-200 px-2 py-0.5 text-rose-700 font-semibold">1 LEAK PATCHED</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 rounded-xl border border-brand-powder bg-brand-powderSoft p-4 text-xs text-brand-navy">
+              <strong>Compliance Artifact:</strong> Mapped directly to OWASP Top 10 for LLMs and NIST AI RMF so legal and InfoSec teams can approve production rollout.
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Model Cost vs Accuracy Matrix -->
+        <div id="panel-matrix" class="hidden grid-cols-1 lg:grid-cols-12">
+          <div class="lg:col-span-6 border-b lg:border-b-0 lg:border-r border-brand-border bg-[#0F223A] p-6 text-slate-100">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-brand-powder mb-3">Side-by-Side Provider Evaluation</div>
+            <pre class="font-mono text-xs leading-relaxed overflow-x-auto text-slate-200"><code><span class="text-brand-powder">providers:</span>
+  - <span class="text-sky-200">openai:gpt-4.1</span>
+  - <span class="text-sky-200">anthropic:claude-sonnet-4-6</span>
+  - <span class="text-sky-200">google:gemini-2.5-flash</span>
+  - <span class="text-sky-200">local:llama-3.3-70b-instruct</span>
+
+<span class="text-slate-400"># Evaluated across 200 domain tasks:</span>
+<span class="text-slate-400"># - Groundedness &amp; Citation Accuracy</span>
+<span class="text-slate-400"># - JSON Schema Adherence</span>
+<span class="text-slate-400"># - Cost per 1,000 RAG queries</span></code></pre>
+          </div>
+
+          <div class="lg:col-span-6 p-6 lg:p-8 flex flex-col justify-between bg-white">
+            <div>
+              <h3 class="font-display text-lg font-bold text-brand-navy">Stop Overpaying for Frontier Models Where Smaller Models Win</h3>
+              <p class="mt-2 text-sm text-brand-slate leading-relaxed">
+                Before you switch models or cut API spend by 60%, we benchmark candidate models side-by-side on your exact prompts and retrieval context.
+              </p>
+
+              <div class="mt-5 overflow-x-auto border border-brand-border rounded-xl">
+                <table class="w-full text-left text-xs font-mono">
+                  <thead class="bg-brand-powderSoft text-brand-navy border-b border-brand-border">
+                    <tr>
+                      <th class="px-3.5 py-2.5">Candidate Model</th>
+                      <th class="px-3.5 py-2.5">Pass Rate</th>
+                      <th class="px-3.5 py-2.5">P95 Latency</th>
+                      <th class="px-3.5 py-2.5">Cost / 1k</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-brand-border">
+                    <tr class="bg-white">
+                      <td class="px-3.5 py-2.5 font-semibold text-brand-navy">Flagship Model A</td>
+                      <td class="px-3.5 py-2.5 text-emerald-700 font-semibold">97.5%</td>
+                      <td class="px-3.5 py-2.5 text-brand-slate">2.1s</td>
+                      <td class="px-3.5 py-2.5 text-brand-slate">$18.40</td>
+                    </tr>
+                    <tr class="bg-brand-powderLight/60">
+                      <td class="px-3.5 py-2.5 font-semibold text-brand-cerulean">Mid-Tier Model B ★</td>
+                      <td class="px-3.5 py-2.5 text-emerald-700 font-semibold">96.8%</td>
+                      <td class="px-3.5 py-2.5 text-brand-navy font-semibold">0.9s</td>
+                      <td class="px-3.5 py-2.5 text-emerald-700 font-semibold">$4.20</td>
+                    </tr>
+                    <tr class="bg-white">
+                      <td class="px-3.5 py-2.5 font-semibold text-brand-navy">Self-Hosted 70B</td>
+                      <td class="px-3.5 py-2.5 text-amber-700 font-semibold">91.2%</td>
+                      <td class="px-3.5 py-2.5 text-brand-slate">1.4s</td>
+                      <td class="px-3.5 py-2.5 text-brand-slate">$3.10</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="mt-6 rounded-xl border border-brand-powder bg-brand-powderSoft p-4 text-xs text-brand-navy">
+              <strong>ROI Highlight:</strong> Switching to a verified mid-tier model often saves <strong>65–75% in token costs</strong> while cutting latency in half—with zero drop in accuracy.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services & Packages Section (All 3 in a Single Row, Middle Highlighted as Most Popular) -->
+  <section id="services" class="py-20 bg-white border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-brand-cerulean font-semibold mb-3">
+          <span class="diamond-bullet bg-brand-cerulean"></span>
+          Outcome-Priced Engagements
+        </div>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-brand-navy">
+          Clear Scope. Fixed Timelines. Measurable Release Confidence.
+        </h2>
+        <p class="mt-4 text-base text-brand-slate">
+          Whether you are preparing an internal RAG copilot for executive sign-off or automating regression gates across microservices, start with a well-defined engagement.
+        </p>
+      </div>
+
+      <!-- Single Row 3-Column Grid -->
+      <div class="mt-14 grid grid-cols-1 lg:grid-cols-3 gap-7 items-stretch">
+        
+        <!-- Tier 1: Left -->
+        <div class="flex flex-col justify-between rounded-2xl border border-brand-border bg-brand-bg/50 p-7 hover:bg-white hover:border-brand-powder hover:shadow-card transition-all">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="rounded-md bg-brand-powderLight px-2.5 py-1 font-mono text-xs font-semibold text-brand-cerulean">
+                2 Weeks · Fixed Scope
+              </span>
+              <span class="font-mono text-xs text-brand-slate">Entry Audit</span>
+            </div>
+
+            <h3 class="font-display text-xl font-bold text-brand-navy">
+              Pre-Launch AI Readiness &amp; Red-Team Audit
+            </h3>
+            <p class="mt-2.5 text-sm text-brand-slate leading-relaxed">
+              Ideal when your RAG app is stuck in staging and leadership or legal won't sign off on production launch.
+            </p>
+
+            <ul class="mt-6 space-y-3 text-sm text-brand-navy">
+              <li class="flex items-start gap-2.5">
+                <span class="diamond-bullet bg-brand-cerulean mt-1.5"></span>
+                <span><strong>150-Case Golden Dataset</strong> curated from your real domain documents &amp; edge cases</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="diamond-bullet bg-brand-cerulean mt-1.5"></span>
+                <span><strong>Retrieval vs. Generation Diagnosis</strong> (Context Recall, Faithfulness &amp; Relevance)</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="diamond-bullet bg-brand-cerulean mt-1.5"></span>
+                <span><strong>OWASP LLM Adversarial Scan</strong> for prompt injection, jailbreaks &amp; PII leaks</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="diamond-bullet bg-brand-cerulean mt-1.5"></span>
+                <span>Executive Readiness Scorecard &amp; prioritized remediation backlog</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-brand-border">
+            <button onclick="openModal('Pre-Launch AI Readiness & Red-Team Audit')" class="w-full rounded-xl border border-brand-navy bg-white px-4 py-3 text-sm font-semibold text-brand-navy hover:bg-brand-navy hover:text-white transition-colors">
+              Request Audit Scope
+            </button>
+          </div>
+        </div>
+
+        <!-- Tier 2: Middle (MOST POPULAR — Featured Powder Blue & Navy Styling) -->
+        <div class="relative flex flex-col justify-between rounded-2xl border-2 border-brand-cerulean bg-white p-7 shadow-card-hover lg:-translate-y-2">
+          <!-- Most Popular Pill -->
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-brand-navy px-4 py-1 text-[11px] font-mono font-semibold uppercase tracking-wider text-brand-powder shadow-sm whitespace-nowrap">
+            <span class="diamond-bullet bg-brand-powder"></span>
+            Most Popular
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4 pt-1">
+              <span class="rounded-md bg-brand-navy px-2.5 py-1 font-mono text-xs font-semibold text-brand-powder">
+                3–4 Weeks · Implementation
+              </span>
+              <span class="font-mono text-xs font-semibold text-brand-cerulean">Core Engineering</span>
+            </div>
+
+            <h3 class="font-display text-xl font-bold text-brand-navy">
+              CI/CD Eval Harness Integration
+            </h3>
+            <p class="mt-2.5 text-sm text-brand-slate leading-relaxed">
+              Eliminate release anxiety by wiring automated Promptfoo quality &amp; safety gates directly into your pull-request workflow.
+            </p>
+
+            <ul class="mt-6 space-y-3 text-sm text-brand-navy">
+              <li class="flex items-start gap-2.5">
+                <span class="diamond-bullet bg-brand-navy mt-1.5"></span>
+                <span><strong>Full GitHub Actions / GitLab / Jenkins</strong> automated regression pipeline</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="diamond-bullet bg-brand-navy mt-1.5"></span>
+                <span><strong>Custom LLM-as-a-Judge Rubrics</strong> calibrated to prevent false-positive flakiness</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="diamond-bullet bg-brand-navy mt-1.5"></span>
+                <span><strong>Multi-Model Benchmark Matrix</strong> comparing accuracy, latency &amp; token cost</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="diamond-bullet bg-brand-navy mt-1.5"></span>
+                <span>Team playbooks &amp; developer handoff workshop inside your repository</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-brand-border">
+            <button onclick="openModal('CI/CD Eval Harness Integration')" class="w-full rounded-xl bg-brand-navy px-4 py-3 text-sm font-semibold text-white shadow-powder hover:bg-brand-navyHover transition-colors">
+              Scope Your CI/CD Harness
+            </button>
+          </div>
+        </div>
+
+        <!-- Tier 3: Right -->
+        <div class="flex flex-col justify-between rounded-2xl border border-brand-border bg-brand-bg/50 p-7 hover:bg-white hover:border-brand-powder hover:shadow-card transition-all">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="rounded-md bg-brand-powderLight px-2.5 py-1 font-mono text-xs font-semibold text-brand-cerulean">
+                Monthly · Ongoing
+              </span>
+              <span class="font-mono text-xs text-brand-slate">Continuous QA</span>
+            </div>
+
+            <h3 class="font-display text-xl font-bold text-brand-navy">
+              Continuous Drift &amp; Model Upgrade Retainer
+            </h3>
+            <p class="mt-2.5 text-sm text-brand-slate leading-relaxed">
+              Knowledge bases evolve and foundation models deprecate. Keep accuracy high and token spend optimized every month.
+            </p>
+
+            <ul class="mt-6 space-y-3 text-sm text-brand-navy">
+              <li class="flex items-start gap-2.5">
+                <span class="diamond-bullet bg-brand-cerulean mt-1.5"></span>
+                <span><strong>Production Failure Mining</strong> converting flagged user queries into new regression tests</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="diamond-bullet bg-brand-cerulean mt-1.5"></span>
+                <span><strong>New Model Release Benchmarking</strong> before you migrate providers or weights</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="diamond-bullet bg-brand-cerulean mt-1.5"></span>
+                <span><strong>Recurring Adversarial Red-Teaming</strong> as new attack vectors emerge</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="diamond-bullet bg-brand-cerulean mt-1.5"></span>
+                <span>Monthly Quality, Latency &amp; Token-Savings Report for leadership</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-brand-border">
+            <button onclick="openModal('Continuous Drift & Model Upgrade Retainer')" class="w-full rounded-xl border border-brand-navy bg-white px-4 py-3 text-sm font-semibold text-brand-navy hover:bg-brand-navy hover:text-white transition-colors">
+              Discuss Ongoing Coverage
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Zero-Data-Exfiltration Security Architecture -->
+  <section id="security" class="py-20 bg-brand-bg border-b border-brand-border">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="rounded-3xl bg-brand-navy p-8 sm:p-12 lg:p-14 text-white shadow-card relative overflow-hidden">
+        <!-- Subtle Powder Blue Ambient Accent -->
+        <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-brand-powder/15 blur-3xl"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+          <div class="lg:col-span-7">
+            <div class="inline-flex items-center gap-2 rounded-full border border-brand-powder/30 bg-white/10 px-3.5 py-1 text-xs font-mono text-brand-powder mb-5">
+              <span class="diamond-bullet bg-brand-powder"></span>
+              Enterprise InfoSec Architecture
+            </div>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+              Your Proprietary Documents &amp; Prompts Never Leave Your VPC.
+            </h2>
+            <p class="mt-4 text-base text-slate-300 leading-relaxed">
+              Regulated teams in finance, healthcare, and legal cannot send internal knowledge bases to third-party testing sandboxes. Evallence builds 100% self-contained evaluation harnesses inside your existing Git repository and cloud perimeter.
+            </p>
+
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div class="rounded-xl border border-white/15 bg-white/5 p-4">
+                <div class="font-display font-bold text-brand-powder">In-Perimeter Execution</div>
+                <p class="mt-1 text-xs text-slate-300 leading-relaxed">
+                  All YAML suites, golden CSVs, and judge runners execute inside your own CI runners using your own IAM roles and API keys.
+                </p>
+              </div>
+              <div class="rounded-xl border border-white/15 bg-white/5 p-4">
+                <div class="font-display font-bold text-brand-powder">Zero Vendor Lock-In</div>
+                <p class="mt-1 text-xs text-slate-300 leading-relaxed">
+                  You own every line of test code, dataset, and assertion rubric in plain Git—zero proprietary SaaS lock-in after handoff.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-brand-powder/25 bg-[#0A182B] p-6 font-mono text-xs text-slate-200 space-y-3">
+              <div class="text-brand-powder font-semibold pb-2 border-b border-white/10">CLIENT VPC BOUNDARY</div>
+              <div class="flex items-center justify-between py-1">
+                <span>1. Client Git Repo (YAML + Golden CSV)</span>
+                <span class="text-emerald-400">OWNED BY YOU</span>
+              </div>
+              <div class="flex items-center justify-between py-1">
+                <span>2. CI Runner (GitHub / GitLab / Jenkins)</span>
+                <span class="text-emerald-400">IN-VPC</span>
+              </div>
+              <div class="flex items-center justify-between py-1">
+                <span>3. Staging RAG &amp; Vector DB</span>
+                <span class="text-emerald-400">PRIVATE ENDPOINT</span>
+              </div>
+              <div class="flex items-center justify-between py-1">
+                <span>4. External Data Exfiltration</span>
+                <span class="text-brand-powder font-bold">ZERO BYTES</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="py-16 bg-white border-b border-brand-border">
+    <div class="mx-auto max-w-5xl px-6 text-center">
+      <div class="inline-flex items-center justify-center mb-4">
+        <svg class="h-14 w-auto" viewBox="0 0 260 155" aria-hidden="true">
+          <use href="#evallence-mark" />
+        </svg>
+      </div>
+      <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-brand-navy">
+        Ready to Turn AI Uncertainty Into Deterministic Release Gates?
+      </h2>
+      <p class="mt-4 text-base text-brand-slate max-w-2xl mx-auto">
+        Book a 25-minute technical discovery call. Bring your current RAG architecture or staging bottlenecks—we'll map out a concrete evaluation plan tailored to your stack.
+      </p>
+      <div class="mt-8">
+        <button onclick="openModal('Pre-Launch AI Readiness & Red-Team Audit')" class="inline-flex items-center gap-2 rounded-xl bg-brand-navy px-7 py-3.5 text-sm font-semibold text-white shadow-powder hover:bg-brand-navyHover transition-all">
+          Book Your Technical Discovery Call
+          <svg class="h-4 w-4 text-brand-powder" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-brand-bg py-12">
+    <div class="mx-auto max-w-7xl px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <svg class="h-9 w-auto" viewBox="0 0 260 155" aria-label="Evallence Logo">
+          <use href="#evallence-mark" />
+        </svg>
+        <div>
+          <div class="font-display text-base font-bold text-brand-navy">Evallence</div>
+          <div class="text-xs text-brand-cerulean">Where Quality Meets Intelligence</div>
+        </div>
+      </div>
+
+      <div class="text-xs text-brand-slate font-mono">
+        © <span id="year"></span> Evallence · AI Quality Engineering &amp; LLM Evaluation Services
+      </div>
+    </div>
+  </footer>
+
+  <!-- Discovery Call Modal (Direct Gmail Delivery via FormSubmit + Mailto Fallback) -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-navy/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl border border-brand-border bg-white p-6 sm:p-8 shadow-2xl relative">
+      <button onclick="closeModal()" aria-label="Close modal" class="absolute right-5 top-5 rounded-lg p-1.5 text-brand-slate hover:bg-brand-powderLight hover:text-brand-navy transition-colors">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-2.5 mb-2">
+        <span class="diamond-bullet bg-brand-cerulean"></span>
+        <span class="font-mono text-xs font-semibold uppercase tracking-wider text-brand-cerulean">Evallence Technical Discovery</span>
+      </div>
+      <h3 class="font-display text-2xl font-bold text-brand-navy">Scope Your AI Evaluation Plan</h3>
+      <p class="mt-1.5 text-sm text-brand-slate">
+        Share a few details about your LLM or RAG pipeline—your inquiry goes straight to our engineering inbox.
+      </p>
+
+      <form id="discovery-form" onsubmit="handleBooking(event)" class="mt-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-brand-navy mb-1">Your Name *</label>
+            <input id="lead-name" name="name" type="text" required placeholder="Alex Rivera" class="w-full rounded-lg border border-brand-border bg-brand-bg/50 px-3.5 py-2.5 text-sm text-brand-navy focus:border-brand-cerulean focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-brand-navy mb-1">Work Email *</label>
+            <input id="lead-email" name="email" type="email" required placeholder="alex@company.com" class="w-full rounded-lg border border-brand-border bg-brand-bg/50 px-3.5 py-2.5 text-sm text-brand-navy focus:border-brand-cerulean focus:bg-white focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-brand-navy mb-1">Engagement Interest</label>
+          <select id="package-select" name="package" class="w-full rounded-lg border border-brand-border bg-brand-bg/50 px-3.5 py-2.5 text-sm text-brand-navy focus:border-brand-cerulean focus:bg-white focus:outline-none">
+            <option value="Pre-Launch AI Readiness & Red-Team Audit">Pre-Launch AI Readiness &amp; Red-Team Audit (2 Weeks)</option>
+            <option value="CI/CD Eval Harness Integration">CI/CD Eval Harness Integration (Most Popular)</option>
+            <option value="Continuous Drift & Model Upgrade Retainer">Continuous Drift &amp; Model Upgrade Retainer</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-brand-navy mb-1">Current AI / RAG Stack &amp; Primary Goal</label>
+          <textarea id="lead-notes" name="message" rows="3" placeholder="e.g., RAG copilot on OpenAI + Pinecone in staging; need automated faithfulness checks and red-team sign-off in GitHub Actions..." class="w-full rounded-lg border border-brand-border bg-brand-bg/50 px-3.5 py-2.5 text-sm text-brand-navy focus:border-brand-cerulean focus:bg-white focus:outline-none"></textarea>
+        </div>
+
+        <!-- Status / Error Message Banner -->
+        <div id="form-status" class="hidden rounded-xl border p-3.5 text-xs"></div>
+
+        <button id="submit-btn" type="submit" class="w-full rounded-xl bg-brand-navy py-3 text-sm font-semibold text-white shadow-powder hover:bg-brand-navyHover transition-all flex items-center justify-center gap-2">
+          <span id="submit-btn-text">Send Inquiry &amp; Request Call</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION: Replace YOUR_GMAIL@gmail.com with your actual Gmail ID.
+    // On your first live test submission, FormSubmit will email you a 1-click
+    // activation link to verify your Gmail inbox.
+    // =========================================================================
+    const RECIPIENT_GMAIL = "sarabjeet.qa.automation@gmail.com";
+
+    // Set current year in footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Interactive CI/CD Harness Tab Switcher
+    const tabConfig = {
+      rag: {
+        filename: 'evallence/rag-regression.promptfoo.yaml',
+        badge: 'PASS · 97.4% Faithfulness',
+        badgeClass: 'rounded-full bg-emerald-50 border border-emerald-200 px-3 py-0.5 text-xs font-mono font-semibold text-emerald-700'
+      },
+      redteam: {
+        filename: 'evallence/owasp-redteam.promptfoo.yaml',
+        badge: 'VERIFIED · 120 Probes Executed',
+        badgeClass: 'rounded-full bg-brand-powderLight border border-brand-powder px-3 py-0.5 text-xs font-mono font-semibold text-brand-cerulean'
+      },
+      matrix: {
+        filename: 'evallence/model-benchmark.promptfoo.yaml',
+        badge: 'SAVINGS · -77% Token Cost',
+        badgeClass: 'rounded-full bg-emerald-50 border border-emerald-200 px-3 py-0.5 text-xs font-mono font-semibold text-emerald-700'
+      }
+    };
+
+    function switchTab(tabKey) {
+      ['rag', 'redteam', 'matrix'].forEach(key => {
+        const panel = document.getElementById('panel-' + key);
+        const btn = document.getElementById('tab-' + key);
+        if (key === tabKey) {
+          panel.classList.remove('hidden');
+          panel.classList.add('grid');
+          btn.className = 'tab-btn rounded-lg bg-brand-navy px-4 py-2 text-xs font-semibold text-white transition-all';
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('grid');
+          btn.className = 'tab-btn rounded-lg px-4 py-2 text-xs font-semibold text-brand-slate hover:text-brand-navy transition-all';
+        }
+      });
+
+      const cfg = tabConfig[tabKey];
+      document.getElementById('preview-filename').textContent = cfg.filename;
+      const badgeEl = document.getElementById('preview-badge');
+      badgeEl.textContent = cfg.badge;
+      badgeEl.className = cfg.badgeClass;
+    }
+
+    // Modal Controls
+    function openModal(selectedPackage) {
+      const modal = document.getElementById('booking-modal');
+      const select = document.getElementById('package-select');
+      const statusEl = document.getElementById('form-status');
+      if (selectedPackage) {
+        select.value = selectedPackage;
+      }
+      statusEl.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('booking-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('booking-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    // Direct Gmail Delivery Handler (FormSubmit AJAX + Mailto Fallback)
+    async function handleBooking(e) {
+      e.preventDefault();
+      const name = document.getElementById('lead-name').value.trim();
+      const email = document.getElementById('lead-email').value.trim();
+      const selectedPkg = document.getElementById('package-select').value;
+      const notes = document.getElementById('lead-notes').value.trim();
+
+      const submitBtn = document.getElementById('submit-btn');
+      const submitBtnText = document.getElementById('submit-btn-text');
+      const statusEl = document.getElementById('form-status');
+
+      const subject = `Evallence Discovery Call: ${selectedPkg} (${name})`;
+      const bodyText =
+        `New Discovery Call Inquiry via Evallence Website\n\n` +
+        `Name: ${name}\n` +
+        `Work Email: ${email}\n` +
+        `Engagement Tier: ${selectedPkg}\n` +
+        `Stack & Goals:\n${notes || 'Not provided'}`;
+
+      const mailtoHref = `mailto:${encodeURIComponent(RECIPIENT_GMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+      submitBtn.disabled = true;
+      submitBtnText.textContent = 'Sending to Evallence Inbox...';
+      statusEl.classList.add('hidden');
+
+      try {
+        const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(RECIPIENT_GMAIL)}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            _subject: subject,
+            _replyto: email,
+            _template: 'table',
+            Name: name,
+            Work_Email: email,
+            Engagement_Interest: selectedPkg,
+            Stack_And_Goals: notes || 'Not provided'
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error('Form endpoint unavailable');
+        }
+
+        statusEl.className = 'rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900';
+        statusEl.innerHTML = `
+          <div class="font-semibold text-emerald-800">Discovery Call Request Sent!</div>
+          <p class="mt-1">Thank you, <strong>${name}</strong>. Your inquiry for <strong>${selectedPkg}</strong> has been forwarded to our inbox, and we'll follow up shortly at <strong>${email}</strong>.</p>
+          <a href="${mailtoHref}" class="mt-2 inline-block font-semibold underline text-brand-cerulean">Need immediate dispatch? Open directly in Gmail / Mail app →</a>
+        `;
+        statusEl.classList.remove('hidden');
+        e.target.reset();
+      } catch (err) {
+        // Fallback if offline, opened via local file:// protocol, or blocked by extension
+        statusEl.className = 'rounded-xl border border-brand-powder bg-brand-powderSoft p-4 text-xs text-brand-navy';
+        statusEl.innerHTML = `
+          <div class="font-semibold">Complete via Your Email Client</div>
+          <p class="mt-1">Click below to send your pre-filled discovery request directly to <strong>${RECIPIENT_GMAIL}</strong>:</p>
+          <a href="${mailtoHref}" class="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-brand-navy px-3.5 py-2 font-semibold text-white hover:bg-brand-navyHover">
+            Open in Gmail / Email App →
+          </a>
+        `;
+        statusEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtnText.textContent = 'Send Inquiry & Request Call';
+      }
+    }
+  </script>
+</body>
+</html>
